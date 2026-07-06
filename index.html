@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taller de Formato APA 7</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&family=Times+New+Roman&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#160F0A;
+    --panel:#241A11;
+    --panel2:#332415;
+    --line:#4A3925;
+    --green:#3FBF7F;
+    --green2:#2A9C63;
+    --gold:#D4A62A;
+    --blue:#5B8DEF;
+    --red:#E4584F;
+    --cream:#F5EFE3;
+    --muted:#B8A98C;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 1px 1px, rgba(184,169,140,0.14) 1px, transparent 1px) 0 0/26px 26px,
+      linear-gradient(180deg,#160F0A 0%, #100B07 100%);
+    color:var(--cream);
+    font-family:'Manrope', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{font-family:'Space Grotesk', sans-serif;}
+  .mono{font-family:'JetBrains Mono', monospace;}
+  a{color:inherit;}
+
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:14px; padding:12px 20px;
+    background:rgba(22,15,10,0.88);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.3px;}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--green); box-shadow:0 0 10px var(--green); animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+  .rail{display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+  .port{
+    width:26px;height:22px; border:2px solid var(--line); border-radius:4px 4px 2px 2px;
+    position:relative; background:var(--panel);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'JetBrains Mono'; font-size:10px; color:var(--muted);
+    transition:.3s; cursor:pointer;
+  }
+  .port::before{content:""; position:absolute; top:-4px; left:6px; width:4px; height:4px; background:var(--line); transition:.3s;}
+  .port.done{border-color:var(--green); color:var(--green); box-shadow:0 0 10px rgba(63,191,127,.5);}
+  .port.done::before{background:var(--green); box-shadow:0 0 6px var(--green);}
+  .port.now{border-color:var(--gold); color:var(--gold); box-shadow:0 0 10px rgba(212,166,42,.5);}
+
+  .score-chip{
+    display:flex; align-items:center; gap:8px;
+    background:var(--panel); border:1px solid var(--line); padding:6px 12px; border-radius:999px;
+    font-family:'JetBrains Mono'; font-size:13px; flex-shrink:0;
+  }
+  #avatarMini{font-size:20px;}
+
+  main{max-width:980px; margin:0 auto; padding:28px 18px 90px;}
+  .scene{display:none; animation:fadeUp .5s ease;}
+  .scene.active{display:block;}
+  @keyframes fadeUp{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:translateY(0);}}
+
+  .eyebrow{
+    font-family:'JetBrains Mono'; font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    color:var(--gold); margin-bottom:8px; display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow::before{content:"▍"; color:var(--green);}
+  h1.title{font-size:clamp(24px,4vw,36px); margin:0 0 6px; line-height:1.15;}
+  p.lead{color:var(--muted); font-size:16px; max-width:680px; margin:0 0 22px;}
+
+  .card{
+    background:linear-gradient(180deg, var(--panel2), var(--panel));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:22px; margin-bottom:16px;
+  }
+
+  .toggle-group{display:flex; gap:10px; margin-bottom:20px;}
+  .toggle-btn{
+    flex:1; padding:14px; border-radius:14px; border:1px solid var(--line);
+    background:var(--panel); color:var(--cream); font-family:'Space Grotesk'; font-weight:600;
+    cursor:pointer; font-size:15px; transition:.2s;
+  }
+  .toggle-btn.sel{background:linear-gradient(135deg, rgba(212,166,42,.18), rgba(63,191,127,.14)); border-color:var(--gold); box-shadow:0 0 0 1px var(--gold) inset;}
+
+  .avatar-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:12px; margin-bottom:22px;}
+  .avatar-opt{
+    aspect-ratio:1; border-radius:16px; border:2px solid var(--line); background:var(--panel);
+    display:flex; align-items:center; justify-content:center; font-size:34px; cursor:pointer; transition:.15s;
+  }
+  .avatar-opt:hover{transform:translateY(-3px); border-color:var(--blue);}
+  .avatar-opt.sel{border-color:var(--green); background:rgba(63,191,127,.14); box-shadow:0 0 14px rgba(63,191,127,.35);}
+
+  input[type=text]{
+    width:100%; padding:12px 14px; border-radius:10px; border:1px solid var(--line);
+    background:var(--ink); color:var(--cream); font-family:'Manrope'; font-size:15px;
+  }
+  label.field-label{font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; display:block; margin-bottom:8px;}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:13px 22px; border-radius:12px; border:none; cursor:pointer;
+    font-family:'Space Grotesk'; font-weight:600; font-size:15px;
+    background:var(--green); color:#062412;
+    transition:.15s; box-shadow:0 4px 0 var(--green2);
+  }
+  .btn:active{transform:translateY(3px); box-shadow:0 1px 0 var(--green2);}
+  .btn.secondary{background:transparent; color:var(--cream); border:1px solid var(--line); box-shadow:none;}
+  .btn.secondary:active{transform:translateY(1px);}
+  .btn.small{padding:9px 16px; font-size:13.5px;}
+  .btn:disabled{opacity:.35; cursor:not-allowed; box-shadow:none;}
+  .btn-row{display:flex; justify-content:space-between; align-items:center; margin-top:18px; gap:10px; flex-wrap:wrap;}
+
+  .q-progress{font-family:'JetBrains Mono'; font-size:12px; color:var(--muted); margin-bottom:10px;}
+  .q-text{font-size:17px; font-weight:700; margin-bottom:16px; font-family:'Space Grotesk';}
+  .options{display:grid; gap:10px;}
+  .opt{
+    text-align:left; padding:14px 16px; border-radius:12px; border:1px solid var(--line);
+    background:var(--panel); color:var(--cream); cursor:pointer; font-size:14.5px; font-family:'Manrope';
+    transition:.15s; display:flex; align-items:center; gap:10px; line-height:1.4;
+  }
+  .opt:hover{border-color:var(--blue);}
+  .opt.correct{border-color:var(--green); background:rgba(63,191,127,.14);}
+  .opt.wrong{border-color:var(--red); background:rgba(228,88,79,.14);}
+  .opt.disabled{pointer-events:none;}
+  .feedback{margin-top:14px; padding:14px 16px; border-radius:12px; font-size:14.5px; display:none;}
+  .feedback.ok{display:block; background:rgba(63,191,127,.12); border:1px solid var(--green);}
+  .feedback.bad{display:block; background:rgba(228,88,79,.12); border:1px solid var(--red);}
+  .feedback.hint{display:block; background:rgba(91,141,239,.1); border:1px solid var(--blue);}
+  .q-preview{background:var(--ink); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin-bottom:16px;}
+
+  /* ===== Configurador nivel 1 ===== */
+  .config-grid{display:grid; gap:18px; margin-bottom:8px;}
+  .config-group{}
+  .chip-row{display:flex; flex-wrap:wrap; gap:8px;}
+  .chip-opt{
+    padding:9px 14px; border-radius:10px; border:1px solid var(--line); background:var(--panel);
+    color:var(--cream); font-size:13.5px; cursor:pointer; font-family:'Manrope'; transition:.15s;
+  }
+  .chip-opt:hover{border-color:var(--blue);}
+  .chip-opt.sel{border-color:var(--gold); background:rgba(212,166,42,.16); box-shadow:0 0 0 1px var(--gold) inset;}
+
+  .doc-page{
+    background:#F7F1E1; border-radius:4px; box-shadow:0 14px 44px rgba(0,0,0,.55);
+    max-width:460px; margin:0 auto; aspect-ratio:8.5/11; overflow:hidden; position:relative;
+  }
+  .doc-margin{ height:100%; box-sizing:border-box; padding:11.5%; color:#2b2115; overflow:hidden; font-family:'Times New Roman', serif; font-size:15px; }
+  .doc-title{ font-weight:700; text-align:center; margin-bottom:1em; line-height:2; }
+  .doc-para{ line-height:2; text-align:left; text-indent:0; }
+  .doc-caption{font-family:'JetBrains Mono'; font-size:11.5px; color:var(--muted); text-align:center; margin-top:10px;}
+
+  /* ===== Portada / orden ===== */
+  .order-list{list-style:none; margin:0 0 16px; padding:0; display:flex; flex-direction:column; gap:8px;}
+  .order-item{
+    display:flex; align-items:center; gap:10px; background:var(--panel); border:1px solid var(--line);
+    border-radius:10px; padding:10px 12px; font-size:14.5px;
+  }
+  .order-item .txt{flex:1;}
+  .order-item .arrows{display:flex; gap:4px;}
+  .order-item button{
+    width:28px; height:28px; border-radius:6px; border:1px solid var(--line); background:var(--ink);
+    color:var(--cream); cursor:pointer; font-size:13px;
+  }
+  .order-item button:disabled{opacity:.25; cursor:not-allowed;}
+
+  /* ===== Portada preview ===== */
+  .titlepage-preview{background:#F7F1E1; color:#2b2115; border-radius:4px; padding:16% 12%; max-width:420px; margin:16px auto 0; box-shadow:0 14px 44px rgba(0,0,0,.55); font-family:'Times New Roman', serif; text-align:center; line-height:2;}
+  .titlepage-preview .tp-title{font-weight:700; margin-bottom:2em;}
+
+  /* ===== Encabezados legend ===== */
+  .heading-legend{display:flex; flex-direction:column; gap:14px; margin-bottom:6px;}
+  .heading-sample{background:var(--ink); border:1px solid var(--line); border-radius:10px; padding:14px 16px;}
+  .heading-sample .lvl-tag{font-family:'JetBrains Mono'; font-size:11px; color:var(--gold); margin-bottom:6px; text-transform:uppercase; letter-spacing:1px;}
+  .h-l1{text-align:center; font-weight:700; font-size:16px;}
+  .h-l2{text-align:left; font-weight:700; font-size:15.5px;}
+  .h-l3{text-align:left; font-weight:700; font-style:italic; font-size:15px;}
+  .h-l4{text-indent:2em; font-weight:700; font-size:14.5px;}
+  .h-l5{text-indent:2em; font-weight:700; font-style:italic; font-size:14.5px;}
+
+  .badge{
+    display:inline-flex; align-items:center; gap:10px; padding:14px 20px; border-radius:14px;
+    background:linear-gradient(135deg, rgba(212,166,42,.2), rgba(63,191,127,.15));
+    border:1px solid var(--gold); font-family:'Space Grotesk'; font-weight:700; font-size:18px;
+  }
+  .confetti{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60;}
+  .confetti span{position:absolute; top:-20px; width:8px; height:14px; opacity:.9; animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(360deg); opacity:0;}}
+
+  .lock-note{color:var(--muted); font-size:14px; text-align:center; margin-top:30px;}
+  ::selection{background:var(--gold); color:#12100C;}
+
+  /* ===== Guía de Word ===== */
+  details.word-howto{background:var(--ink); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:14px;}
+  details.word-howto summary{cursor:pointer; font-family:'Space Grotesk'; font-weight:600; color:var(--gold); list-style:none;}
+  details.word-howto summary::-webkit-details-marker{display:none;}
+  details.word-howto summary::before{content:"💻 "; }
+  details.word-howto[open] summary{margin-bottom:10px;}
+  details.word-howto ol, details.word-howto ul{margin:8px 0 0; padding-left:20px; color:var(--muted); font-size:14px; line-height:1.7;}
+  details.word-howto li{margin-bottom:7px;}
+  details.word-howto b{color:var(--cream);}
+  details.word-howto code{background:var(--panel2); padding:2px 7px; border-radius:5px; font-family:'JetBrains Mono'; color:var(--cream); font-size:12.5px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand"><span class="dot"></span> TALLER DE FORMATO APA 7</div>
+  <div class="rail" id="rail"></div>
+  <div class="score-chip"><span id="avatarMini">🙂</span><span class="mono" id="scoreLabel">0 pts</span></div>
+</div>
+
+<main>
+
+  <!-- SCENE 0: AVATAR -->
+  <section class="scene active" id="scene-0">
+    <div class="eyebrow">Estación 0 · Identifícate</div>
+    <h1 class="title">Bienvenido al Taller de Formato APA 7</h1>
+    <p class="lead">Aquí no solo vas a practicar cómo se citan las fuentes: vas a configurar de verdad los márgenes, la tipografía, el interlineado, la alineación, la portada y los encabezados — y vas a ver el documento cambiar en vivo.</p>
+
+    <div class="card">
+      <label class="field-label">Paso 1 · Elige tu avatar</label>
+      <div class="toggle-group">
+        <button class="toggle-btn sel" id="btnHumano" onclick="setAvatarType('humano')">🧑 Personaje</button>
+        <button class="toggle-btn" id="btnAnimal" onclick="setAvatarType('animal')">🦊 Animal</button>
+      </div>
+      <div class="avatar-grid" id="avatarGrid"></div>
+
+      <label class="field-label">Paso 2 · ¿Cómo te llamamos?</label>
+      <input type="text" id="nameInput" placeholder="Tu nombre o apodo de redactor(a)" maxlength="20">
+
+      <div class="btn-row">
+        <span id="avatarWarn" style="color:var(--muted); font-size:14px;"></span>
+        <button class="btn" onclick="finishAvatar()">Comenzar el taller →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCENE 1: FORMATO GENERAL -->
+  <section class="scene" id="scene-1">
+    <div class="eyebrow">Nivel 1 · Formato general del documento</div>
+    <h1 class="title">Fuente, márgenes, interlineado y alineación</h1>
+    <p class="lead">Elige cada opción y observa la vista previa de la derecha. Cuando creas que todo cumple con APA 7ª edición, presiona "Verificar formato".</p>
+
+    <div class="card">
+      <div class="config-grid">
+        <div class="config-group">
+          <label class="field-label">Fuente y tamaño</label>
+          <div class="chip-row" id="fontOpts"></div>
+        </div>
+        <div class="config-group">
+          <label class="field-label">Márgenes de la página</label>
+          <div class="chip-row" id="marginOpts"></div>
+        </div>
+        <div class="config-group">
+          <label class="field-label">Interlineado</label>
+          <div class="chip-row" id="spacingOpts"></div>
+        </div>
+        <div class="config-group">
+          <label class="field-label">Alineación del párrafo</label>
+          <div class="chip-row" id="alignOpts"></div>
+        </div>
+        <div class="config-group">
+          <label class="field-label">Sangría en la primera línea de cada párrafo</label>
+          <div class="chip-row" id="indentOpts"></div>
+        </div>
+      </div>
+      <div class="btn-row"><span></span><button class="btn" onclick="checkFormatConfig()">✔ Verificar formato</button></div>
+      <div class="feedback" id="configFb"></div>
+    </div>
+
+    <div class="card">
+      <div class="doc-page" id="docPageBox">
+        <div class="doc-margin" id="docMargin">
+          <div class="doc-title" id="docTitle">Los efectos del sueño en el rendimiento académico</div>
+          <div class="doc-para" id="docPara">Numerosos estudios han demostrado que la calidad del sueño influye directamente en la capacidad de concentración y memoria de los estudiantes. Este trabajo revisa la evidencia disponible sobre el tema.</div>
+        </div>
+      </div>
+      <div class="doc-caption">Vista previa en vivo del documento</div>
+    </div>
+
+    <details class="word-howto">
+      <summary>¿Cómo hago esto en Microsoft Word?</summary>
+      <ol>
+        <li><b>Márgenes:</b> pestaña <code>Diseño</code> (o <code>Diseño de página</code>) → botón <code>Márgenes</code> → elige <code>Normal (2.54 cm en los 4 lados)</code>.</li>
+        <li><b>Fuente y tamaño:</b> selecciona todo el texto con <code>Ctrl+E</code>, luego en la pestaña <code>Inicio</code> cambia la fuente a <b>Times New Roman</b> y el tamaño a <b>12</b> (o Calibri/Arial en 11).</li>
+        <li><b>Interlineado doble:</b> con el texto seleccionado, en <code>Inicio</code> busca el botón de <b>Interlineado</b> (ícono con líneas y flechas) → elige <b>2.0</b>. Atajo: <code>Ctrl+2</code>.</li>
+        <li><b>Alineación izquierda:</b> botón de alinear a la izquierda en <code>Inicio</code>, o el atajo <code>Ctrl+Q</code>. Evita el botón de "Justificar" (<code>Ctrl+J</code>).</li>
+        <li><b>Sangría de primera línea:</b> clic derecho sobre el párrafo → <code>Párrafo</code> → en la sección "Sangría", en el menú <code>Especial</code> elige <code>Primera línea</code> con un valor de <b>1.27 cm</b>.</li>
+      </ol>
+    </details>
+
+    <div class="btn-row">
+      <span></span>
+      <button class="btn" id="lvl1Next" onclick="goScene(2)" disabled>Siguiente nivel →</button>
+    </div>
+  </section>
+
+  <!-- SCENE 2: PORTADA -->
+  <section class="scene" id="scene-2">
+    <div class="eyebrow">Nivel 2 · Portada de estudiante</div>
+    <h1 class="title">Ordena los elementos de la portada</h1>
+    <p class="lead">En una portada de estudiante (student title page), todos los elementos van centrados y en este orden. Usa las flechas para ordenarlos correctamente.</p>
+    <div class="card">
+      <ul class="order-list" id="orderList"></ul>
+      <div class="btn-row"><span></span><button class="btn" onclick="checkOrder()">✔ Verificar orden</button></div>
+      <div class="feedback" id="orderFb"></div>
+      <div class="titlepage-preview" id="titlepagePreview" style="display:none;"></div>
+      <details class="word-howto">
+        <summary>¿Cómo hago la portada en Microsoft Word?</summary>
+        <ol>
+          <li>Escribe cada elemento (título, nombre, afiliación, curso, profesor, fecha) en líneas separadas, presionando <code>Enter</code> entre cada uno.</li>
+          <li>Selecciona todo ese bloque de texto y céntralo con el botón de <b>Centrar</b> en <code>Inicio</code>, o el atajo <code>Ctrl+T</code>.</li>
+          <li>Selecciona solo el título y aplícale negrita con el botón <b>N</b> o <code>Ctrl+N</code>. El resto de los elementos va sin negrita.</li>
+          <li>Verifica que todo el bloque tenga interlineado doble (igual que el resto del documento).</li>
+          <li>Al terminar la portada, inserta un salto de página antes de empezar el cuerpo del trabajo: pestaña <code>Insertar</code> → <code>Salto de página</code>, o el atajo <code>Ctrl+Enter</code>.</li>
+        </ol>
+      </details>
+    </div>
+    <div class="card" id="lvl2Quiz" style="display:none;"></div>
+  </section>
+
+  <!-- SCENE 3: ENCABEZADOS -->
+  <section class="scene" id="scene-3">
+    <div class="eyebrow">Nivel 3 · Niveles de encabezado</div>
+    <h1 class="title">Los 5 niveles de encabezado de APA 7</h1>
+    <p class="lead">Cada nivel tiene un formato distinto. Revisa la referencia y luego responde según el escenario.</p>
+    <div class="card">
+      <div class="heading-legend" id="headingLegend"></div>
+      <details class="word-howto">
+        <summary>¿Cómo hago los encabezados en Microsoft Word?</summary>
+        <ol>
+          <li>La forma más rápida es usar el panel de <b>Estilos</b> en la pestaña <code>Inicio</code> (las miniaturas "Título 1", "Título 2", etc.), pero como sus formatos por defecto no coinciden con APA, es más seguro darles formato manual.</li>
+          <li><b>Nivel 1:</b> escribe el texto, céntralo (<code>Ctrl+T</code>) y aplica negrita (<code>Ctrl+N</code>).</li>
+          <li><b>Nivel 2:</b> alinea a la izquierda (<code>Ctrl+Q</code>) y aplica negrita (<code>Ctrl+N</code>).</li>
+          <li><b>Nivel 3:</b> alinea a la izquierda, negrita y además cursiva (<code>Ctrl+K</code>).</li>
+          <li><b>Niveles 4 y 5:</b> aplica sangría de primera línea (igual que un párrafo normal), negrita (y cursiva en el nivel 5), escribe el texto del encabezado, ciérralo con un punto, y sigue escribiendo el párrafo en la misma línea sin presionar <code>Enter</code>.</li>
+          <li>Tip: si vas a usar varios encabezados del mismo nivel, puedes crear un estilo personalizado (clic derecho sobre el texto ya formateado → <code>Estilos</code> → <code>Crear un estilo</code>) para aplicarlo luego con un solo clic.</li>
+        </ol>
+      </details>
+    </div>
+    <div class="card" id="headingQuiz"></div>
+  </section>
+
+  <!-- SCENE 4: CITAS -->
+  <section class="scene" id="scene-4">
+    <div class="eyebrow">Nivel 4 · Citas en el texto</div>
+    <h1 class="title">Citas parentéticas y narrativas</h1>
+    <p class="lead">Elige el formato correcto de cita para cada situación.</p>
+    <div class="card" id="citasQuiz"></div>
+
+    <div class="card">
+      <details class="word-howto">
+        <summary>¿Cómo inserto citas automáticamente en Microsoft Word?</summary>
+        <ol>
+          <li>Ve a la pestaña <code>Referencias</code> → <code>Estilo</code> → selecciona <b>APA</b> en el menú desplegable (7ª edición si tu Word lo incluye).</li>
+          <li>Coloca el cursor donde quieras insertar la cita y haz clic en <code>Insertar cita</code> → <code>Agregar nueva fuente</code>, y llena los datos del autor, año, título, etc.</li>
+          <li>Word insertará la cita en el formato correcto automáticamente, y podrás reutilizar esa misma fuente en otras partes del documento sin volver a escribirla.</li>
+          <li>Ojo: Word a veces no maneja bien el símbolo "&" en las citas parentéticas en español — revisa siempre que coincida con lo que aprendiste en este nivel.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- SCENE 5: REFERENCIAS -->
+  <section class="scene" id="scene-5">
+    <div class="eyebrow">Nivel 5 · Lista de referencias</div>
+    <h1 class="title">Sangría francesa, cursivas y orden alfabético</h1>
+    <p class="lead">Identifica cuál opción cumple correctamente con el formato de referencias de APA 7.</p>
+    <div class="card">
+      <p class="q-text" style="font-size:14.5px; color:var(--muted); font-weight:400;">Así se ve la "sangría francesa" (hanging indent) que deben tener todas las referencias:</p>
+      <div style="background:var(--ink); border:1px solid var(--line); border-radius:10px; padding:16px 18px; font-family:'Times New Roman', serif; font-size:14.5px; line-height:1.8;">
+        <p style="margin:0; padding-left:2em; text-indent:-2em;">García, M. (2020). <i>La psicología del aprendizaje</i>. Editorial Universitaria.</p>
+      </div>
+    </div>
+    <div class="card" id="referenciasQuiz"></div>
+
+    <div class="card">
+      <details class="word-howto">
+        <summary>¿Cómo hago la sangría francesa en Microsoft Word?</summary>
+        <ol>
+          <li>Selecciona el párrafo de la referencia (o todas las referencias a la vez).</li>
+          <li>Clic derecho → <code>Párrafo</code> → en la sección "Sangría", en el menú <code>Especial</code> elige <code>Francesa</code> con un valor de <b>1.27 cm</b>.</li>
+          <li>Atajo directo: con el párrafo seleccionado, presiona <code>Ctrl+F</code> para aplicar la sangría francesa de una vez.</li>
+          <li>Si generaste las citas con el gestor de Word (pestaña <code>Referencias</code>), puedes insertar la lista completa automáticamente con <code>Bibliografía</code> → <code>Insertar bibliografía</code>, y luego solo verificar que el orden alfabético y las cursivas queden como en este taller.</li>
+        </ol>
+      </details>
+    </div>
+  </section>
+
+  <!-- SCENE 6: DETECTIVE APA -->
+  <section class="scene" id="scene-6">
+    <div class="eyebrow">Nivel 6 · Detective APA</div>
+    <h1 class="title">Encuentra el error</h1>
+    <p class="lead">Revisa cada muestra de documento y descubre qué regla de APA 7 se está rompiendo.</p>
+    <div class="card" id="detectiveQuiz"></div>
+  </section>
+
+  <!-- SCENE 7: FINAL -->
+  <section class="scene" id="scene-7">
+    <div class="eyebrow">Estación final</div>
+    <h1 class="title">¡Taller de Formato APA 7 completado!</h1>
+    <div class="card" style="text-align:center;">
+      <div style="font-size:64px;" id="finalAvatar">🎉</div>
+      <p id="finalName" style="font-size:20px; font-weight:700; margin:4px 0 18px;"></p>
+      <p class="mono" id="finalScore" style="font-size:16px; color:var(--muted); margin-bottom:18px;"></p>
+      <div class="badge" id="finalBadge">Redactor(a) en entrenamiento</div>
+      <div class="btn-row" style="justify-content:center; margin-top:26px;">
+        <button class="btn" onclick="restartAll()">↺ Reiniciar taller</button>
+      </div>
+    </div>
+    <p class="lock-note">Repasa cualquier nivel usando los puertos de arriba una vez completado el taller.</p>
+  </section>
+
+</main>
+
+<script>
+/* ======================================================================
+   ESTADO GENERAL / AVATAR / NAVEGACIÓN
+   ====================================================================== */
+const state = { avatarType:'humano', avatar:'🧑', name:'', scene:0, score:0, maxScore:0, _maxReached:0, lvl1Done:false, lvl2Done:false };
+const AVATARS = {
+  humano:['🧑','👦','👧','🧔','👩','🧑‍🦱','👨‍🦳','🧑‍🎓','👨‍💻','👩‍💻','🧕','👨‍🦲','👩‍🦰','🧓','🤠','🥷','🧑‍🚀','🦸','🧙','🧑‍🔧','🕵️','👨‍🚀','🧑‍🎤','👨‍🏫'],
+  animal:['🦊','🐱','🦉','🐧','🐼','🦁','🐺','🐨','🐶','🐰','🐵','🐯','🐸','🐙','🦄','🦖','🐢','🦈','🐹','🦝','🐻','🦔','🐝','🦋']
+};
+function renderAvatarGrid(){
+  const grid=document.getElementById('avatarGrid'); grid.innerHTML='';
+  AVATARS[state.avatarType].forEach(em=>{
+    const d=document.createElement('div');
+    d.className='avatar-opt'+(em===state.avatar?' sel':'');
+    d.textContent=em;
+    d.onclick=()=>{ state.avatar=em; renderAvatarGrid(); };
+    grid.appendChild(d);
+  });
+}
+function setAvatarType(t){
+  state.avatarType=t; state.avatar=AVATARS[t][0];
+  document.getElementById('btnHumano').classList.toggle('sel', t==='humano');
+  document.getElementById('btnAnimal').classList.toggle('sel', t==='animal');
+  renderAvatarGrid();
+}
+function finishAvatar(){
+  const nm=document.getElementById('nameInput').value.trim();
+  if(!nm){ document.getElementById('avatarWarn').textContent='Escribe tu nombre para continuar 👆'; return; }
+  state.name=nm;
+  document.getElementById('avatarMini').textContent=state.avatar;
+  goScene(1);
+}
+const sceneNames=['Perfil','Formato general','Portada','Encabezados','Citas','Referencias','Detective APA','Final'];
+function buildRail(){
+  const rail=document.getElementById('rail'); rail.innerHTML='';
+  for(let i=0;i<8;i++){
+    const p=document.createElement('div'); p.className='port'; p.title=sceneNames[i]; p.textContent=i;
+    p.onclick=()=>{ if(i<=Math.max(state.scene,state._maxReached)) goScene(i); };
+    rail.appendChild(p);
+  }
+  updateRail();
+}
+function updateRail(){
+  document.querySelectorAll('.port').forEach((p,i)=>{
+    p.classList.toggle('now', i===state.scene);
+    p.classList.toggle('done', i<(state._maxReached||0) || (i===7 && state.scene===7));
+  });
+}
+function goScene(i){
+  state.scene=i; state._maxReached=Math.max(state._maxReached||0,i);
+  document.querySelectorAll('.scene').forEach(s=>s.classList.remove('active'));
+  document.getElementById('scene-'+i).classList.add('active');
+  updateRail();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(i===6){
+    const c = document.getElementById('detectiveQuiz');
+    if(!c.dataset.rendered){ renderQuiz('detectiveQuiz', detectiveQuizData, 7, 'Caso'); c.dataset.rendered='1'; }
+  }
+  if(i===7) renderFinal();
+}
+function updateScore(delta){ state.score+=delta; document.getElementById('scoreLabel').textContent=state.score+' pts'; }
+
+/* ======================================================================
+   NIVEL 1: CONFIGURADOR DE FORMATO GENERAL
+   ====================================================================== */
+const configOptions = {
+  font: [
+    {label:'Times New Roman, 12 pt', valid:true, fontFamily:"'Times New Roman', serif", fontSize:'15px'},
+    {label:'Calibri, 11 pt', valid:true, fontFamily:"Calibri, 'Trebuchet MS', sans-serif", fontSize:'14px'},
+    {label:'Comic Sans MS, 12 pt', valid:false, fontFamily:"'Comic Sans MS', cursive", fontSize:'15px'},
+    {label:'Arial, 16 pt', valid:false, fontFamily:"Arial, sans-serif", fontSize:'19px'},
+  ],
+  margin: [
+    {label:'2.54 cm en los 4 lados', valid:true, pad:'11.5%'},
+    {label:'1 cm en los 4 lados', valid:false, pad:'4.5%'},
+    {label:'3.5 cm en los 4 lados', valid:false, pad:'16%'},
+    {label:'2 cm solo a los lados', valid:false, pad:'9%'},
+  ],
+  spacing: [
+    {label:'Doble espacio', valid:true, lh:'2'},
+    {label:'Espacio sencillo', valid:false, lh:'1.15'},
+    {label:'1.5 líneas', valid:false, lh:'1.5'},
+  ],
+  align: [
+    {label:'Izquierda (sin justificar)', valid:true, ta:'left'},
+    {label:'Justificado', valid:false, ta:'justify'},
+    {label:'Centrado', valid:false, ta:'center'},
+  ],
+  indent: [
+    {label:'Sí, 1.27 cm (0.5″) en cada párrafo', valid:true, ti:'2.2em'},
+    {label:'No debe llevar sangría', valid:false, ti:'0'},
+    {label:'2.54 cm de sangría', valid:false, ti:'4.4em'},
+  ],
+};
+const configLabels = {font:'la fuente', margin:'los márgenes', spacing:'el interlineado', align:'la alineación del párrafo', indent:'la sangría de primera línea'};
+const selectedConfig = {font:null, margin:null, spacing:null, align:null, indent:null};
+
+function renderConfigGroup(key, containerId){
+  const wrap = document.getElementById(containerId);
+  wrap.innerHTML='';
+  configOptions[key].forEach(opt=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='chip-opt'+(selectedConfig[key]===opt?' sel':'');
+    b.textContent=opt.label;
+    b.onclick=()=>{ selectedConfig[key]=opt; renderConfigGroup(key,containerId); updateDocPreview(); };
+    wrap.appendChild(b);
+  });
+}
+function updateDocPreview(){
+  const margin=document.getElementById('docMargin');
+  const title=document.getElementById('docTitle');
+  const para=document.getElementById('docPara');
+  const f=selectedConfig.font, m=selectedConfig.margin, sp=selectedConfig.spacing, al=selectedConfig.align, ind=selectedConfig.indent;
+  if(m) margin.style.padding = m.pad;
+  if(f){ margin.style.fontFamily=f.fontFamily; margin.style.fontSize=f.fontSize; }
+  if(sp){ para.style.lineHeight=sp.lh; title.style.lineHeight=sp.lh; }
+  if(al){ para.style.textAlign=al.ta; }
+  if(ind){ para.style.textIndent=ind.ti; }
+}
+function checkFormatConfig(){
+  const fb = document.getElementById('configFb');
+  const missing = Object.keys(selectedConfig).filter(k=>!selectedConfig[k]);
+  if(missing.length){
+    fb.className='feedback bad';
+    fb.textContent = 'Todavía falta elegir: ' + missing.map(k=>configLabels[k]).join(', ') + '.';
+    return;
+  }
+  const wrong = Object.keys(selectedConfig).filter(k=>!selectedConfig[k].valid);
+  if(wrong.length){
+    fb.className='feedback bad';
+    fb.textContent = '✘ Revisa: ' + wrong.map(k=>configLabels[k]).join(', ') + '. Todavía no cumplen con APA 7.';
+  } else {
+    fb.className='feedback ok';
+    fb.textContent = '✔ ¡Excelente! Fuente permitida, márgenes de 2.54 cm, doble espacio, alineación izquierda y sangría de primera línea: así es un documento en APA 7.';
+    if(!state.lvl1Done){ state.lvl1Done=true; updateScore(5); }
+    document.getElementById('lvl1Next').disabled=false;
+  }
+}
+
+/* ======================================================================
+   NIVEL 2: PORTADA — ORDENAR ELEMENTOS
+   ====================================================================== */
+const correctOrder = [
+  'Título del trabajo',
+  'Nombre del autor o autora',
+  'Afiliación (departamento y universidad o colegio)',
+  'Curso o materia',
+  'Nombre del profesor(a)',
+  'Fecha de entrega'
+];
+let currentOrder = [];
+function renderOrderList(){
+  if(currentOrder.length===0){
+    currentOrder = [...correctOrder].sort(()=>Math.random()-0.5);
+  }
+  const ul = document.getElementById('orderList');
+  ul.innerHTML = '';
+  currentOrder.forEach((item, i)=>{
+    const li = document.createElement('li');
+    li.className='order-item';
+    li.innerHTML = `<span class="txt">${i+1}. ${item}</span>
+      <span class="arrows">
+        <button type="button" ${i===0?'disabled':''} data-dir="up" data-idx="${i}">▲</button>
+        <button type="button" ${i===currentOrder.length-1?'disabled':''} data-dir="down" data-idx="${i}">▼</button>
+      </span>`;
+    ul.appendChild(li);
+  });
+  ul.querySelectorAll('button').forEach(btn=>{
+    btn.onclick = ()=>{
+      const idx = parseInt(btn.dataset.idx,10);
+      const dir = btn.dataset.dir;
+      const swapWith = dir==='up' ? idx-1 : idx+1;
+      [currentOrder[idx], currentOrder[swapWith]] = [currentOrder[swapWith], currentOrder[idx]];
+      renderOrderList();
+    };
+  });
+}
+function checkOrder(){
+  const fb = document.getElementById('orderFb');
+  const ok = currentOrder.every((v,i)=>v===correctOrder[i]);
+  if(ok){
+    fb.className='feedback ok';
+    fb.textContent = '✔ ¡Ese es el orden correcto! En una portada de estudiante, todo va centrado y con doble espacio.';
+    if(!state.lvl2Done){ state.lvl2Done=true; updateScore(3); }
+    const prev = document.getElementById('titlepagePreview');
+    prev.style.display='block';
+    prev.innerHTML = `
+      <div class="tp-title">Los efectos del sueño en el rendimiento académico</div>
+      <div>${state.name || 'Nombre del autor'}</div>
+      <div>Instituto Nacional de Educación Diversificada</div>
+      <div>Computación Aplicada</div>
+      <div>Prof. Ana López</div>
+      <div>15 de agosto de 2026</div>
+    `;
+    const quizCard = document.getElementById('lvl2Quiz');
+    quizCard.style.display='block';
+    if(!quizCard.dataset.rendered){
+      renderQuiz('lvl2Quiz', titlePageQuiz, 3, 'Pregunta');
+      quizCard.dataset.rendered = '1';
+    }
+  } else {
+    fb.className='feedback bad';
+    fb.textContent = '✘ Todavía no es el orden correcto. Pista: el título siempre va primero, y la fecha de entrega al final.';
+  }
+}
+
+/* ======================================================================
+   NIVEL 3: ENCABEZADOS — LEYENDA + QUIZ
+   ====================================================================== */
+function renderHeadingLegend(){
+  const wrap = document.getElementById('headingLegend');
+  wrap.innerHTML = `
+    <div class="heading-sample"><div class="lvl-tag">Nivel 1 — centrado, negrita</div><div class="h-l1">Método</div></div>
+    <div class="heading-sample"><div class="lvl-tag">Nivel 2 — izquierda, negrita</div><div class="h-l2">Participantes</div></div>
+    <div class="heading-sample"><div class="lvl-tag">Nivel 3 — izquierda, negrita cursiva</div><div class="h-l3">Instrumentos de medición</div></div>
+    <div class="heading-sample"><div class="lvl-tag">Nivel 4 — sangrado, negrita, termina en punto, el texto continúa en la misma línea</div><div class="h-l4">Cuestionario de sueño. Se aplicó a los participantes al inicio del estudio...</div></div>
+    <div class="heading-sample"><div class="lvl-tag">Nivel 5 — sangrado, negrita cursiva, termina en punto, el texto continúa en la misma línea</div><div class="h-l5">Resultados preliminares. Se observó una mejora notable...</div></div>
+  `;
+}
+const headingQuizData = [
+  {clue:'El título de la sección principal de tu trabajo, por ejemplo "Discusión".', answer:'Nivel 1', options:['Nivel 1','Nivel 2','Nivel 3','Nivel 4'], explain:'Los títulos de las secciones principales van centrados y en negrita: Nivel 1.'},
+  {clue:'Una subsección dentro de "Discusión", por ejemplo "Limitaciones del estudio".', answer:'Nivel 2', options:['Nivel 2','Nivel 1','Nivel 3','Nivel 5'], explain:'Las subsecciones directas van alineadas a la izquierda y en negrita: Nivel 2.'},
+  {clue:'Una subsección dentro de "Limitaciones del estudio", por ejemplo "Tamaño de la muestra".', answer:'Nivel 3', options:['Nivel 3','Nivel 2','Nivel 4','Nivel 1'], explain:'Un tercer nivel de anidación se escribe en negrita cursiva, alineado a la izquierda: Nivel 3.'},
+  {clue:'Un punto específico dentro de esa subsección, que continúa escribiéndose en la misma línea del párrafo.', answer:'Nivel 4', options:['Nivel 4','Nivel 3','Nivel 5','Nivel 1'], explain:'El Nivel 4 va sangrado, en negrita, termina en punto y el texto sigue en la misma línea.'},
+  {clue:'El nivel más profundo de anidación, también dentro del párrafo, pero con un matiz adicional de énfasis.', answer:'Nivel 5', options:['Nivel 5','Nivel 4','Nivel 2','Nivel 3'], explain:'El Nivel 5 es igual al 4 pero en cursiva: el nivel más profundo permitido por APA 7.'},
+];
+
+/* ======================================================================
+   NIVEL 2 (quiz de portada), NIVEL 4 (citas), NIVEL 5 (referencias), NIVEL 6 (detective)
+   ====================================================================== */
+const titlePageQuiz = [
+  {clue:'En una portada de estudiante (student title page) de APA 7, ¿qué elemento debe llevar negrita?', answer:'Solo el título del trabajo', options:['Solo el título del trabajo','Todos los elementos','El nombre del autor','Nada debe llevar negrita'], explain:'Únicamente el título del trabajo va en negrita; el resto de los elementos van en texto normal.'},
+  {clue:'¿Qué diferencia principal existe entre la portada de estudiante y la portada profesional en APA 7?', answer:'La portada profesional incluye un encabezado (running head) con el título abreviado', options:['La portada profesional incluye un encabezado (running head) con el título abreviado','La portada de estudiante no lleva título','La portada profesional no lleva autor','No hay ninguna diferencia'], explain:'La portada de estudiante es más sencilla; la profesional agrega un encabezado corriente (running head) en la parte superior de cada página.'},
+];
+
+const citasQuizData = [
+  {clue:'Cita parentética de un solo autor, obra de 2021, cita textual de la página 45.', answer:'(Apellido, 2021, p. 45)', options:['(Apellido, 2021, p. 45)','(Apellido 2021, pág 45)','(Apellido, p. 45, 2021)','(2021, Apellido, p. 45)'], explain:'El orden correcto en una cita parentética con página es: (Apellido, año, p. #).'},
+  {clue:'Cita narrativa (el apellido forma parte de la oración) con dos autores, año 2019.', answer:'Apellido1 y Apellido2 (2019)', options:['Apellido1 y Apellido2 (2019)','Apellido1 & Apellido2 (2019)','(Apellido1 y Apellido2, 2019)','Apellido1, Apellido2 (2019)'], explain:'En español, la cita narrativa usa "y" entre los apellidos; el símbolo "&" solo se usa dentro de paréntesis.'},
+  {clue:'Cita parentética (entre paréntesis) con dos autores, año 2019.', answer:'(Apellido1 & Apellido2, 2019)', options:['(Apellido1 & Apellido2, 2019)','(Apellido1 y Apellido2, 2019)','(Apellido1, Apellido2, 2019)','(Apellido1 et al., 2019)'], explain:'Dentro de paréntesis, APA usa el símbolo "&" en vez de "y" entre los dos apellidos.'},
+  {clue:'Cita de una obra con tres o más autores (cualquier tipo de cita).', answer:'(Apellido1 et al., 2020)', options:['(Apellido1 et al., 2020)','(Apellido1, Apellido2, Apellido3, 2020)','(Apellido1 y otros, 2020)','(Apellido1 & Apellido2 & Apellido3, 2020)'], explain:'Con tres o más autores, se cita solo el primer apellido seguido de "et al." desde la primera mención.'},
+  {clue:'Cita de una fuente sin autor conocido (por ejemplo, la página de un ministerio), título corto "Informe anual", año 2020.', answer:'("Informe anual", 2020)', options:['("Informe anual", 2020)','(Informe anual, 2020)','(Anónimo, 2020)','(s.a., "Informe anual", 2020)'], explain:'Sin autor, se usa el título (o una versión corta) entre comillas en el lugar del apellido.'},
+];
+
+const referenciasQuizData = [
+  {clue:'¿Cuál referencia de libro está correctamente formateada según APA 7?',
+   answer:'García, M. (2020). <i>La psicología del aprendizaje</i>. Editorial Universitaria.',
+   options:[
+     'García, M. (2020). <i>La psicología del aprendizaje</i>. Editorial Universitaria.',
+     'García, M. (2020). LA PSICOLOGÍA DEL APRENDIZAJE. Editorial Universitaria.',
+     'García, M. <i>La Psicología Del Aprendizaje</i>. (2020). Editorial Universitaria.',
+     '(2020) García, M. <i>la psicología del aprendizaje</i> Editorial Universitaria.'
+   ],
+   explain:'El título del libro va en cursiva, en minúsculas excepto la primera palabra, y el año va entre paréntesis justo después del autor.'},
+  {clue:'¿Cómo se ordena una lista de referencias en APA 7?', answer:'Alfabéticamente por el apellido del primer autor', options:['Alfabéticamente por el apellido del primer autor','Por orden de aparición en el texto','Cronológicamente, de lo más reciente a lo más antiguo','Por tipo de fuente (libros primero, luego artículos)'], explain:'Todas las referencias se ordenan alfabéticamente por el apellido del primer autor, sin agrupar por tipo de fuente.'},
+  {clue:'¿Qué es la "sangría francesa" (hanging indent) que se usa en las referencias APA?', answer:'La primera línea empieza en el margen y las siguientes líneas de esa misma referencia se sangran', options:['La primera línea empieza en el margen y las siguientes líneas de esa misma referencia se sangran','Todas las líneas de la referencia se sangran igual','Solo la última línea de la referencia se sangra','Las referencias no llevan ningún tipo de sangría'], explain:'La sangría francesa deja la primera línea pegada al margen y sangra 1.27 cm las líneas siguientes de esa referencia.'},
+  {clue:'¿Cómo se escribe el título de un artículo de revista (journal article) en la referencia?', answer:'Con mayúscula solo en la primera palabra (y después de dos puntos), sin cursiva', options:['Con mayúscula solo en la primera palabra (y después de dos puntos), sin cursiva','Con mayúscula en cada palabra y en cursiva','Todo en mayúsculas, sin cursiva','En cursiva y con mayúscula en cada palabra'], explain:'El título del artículo va en minúsculas (sentence case) y sin cursiva; lo que sí va en cursiva y con mayúscula en cada palabra es el nombre de la revista.'},
+  {clue:'¿Qué elemento del nombre de la revista (journal) SÍ lleva mayúscula en cada palabra y cursiva?', answer:'El nombre de la revista', options:['El nombre de la revista','El título del artículo','El nombre del autor','El año de publicación'], explain:'A diferencia del título del artículo, el nombre de la revista se escribe con mayúscula en cada palabra importante y en cursiva.'},
+];
+
+const detectiveQuizData = [
+  {preview:'<div style="background:#F7F1E1; color:#2b2115; padding:14px 18px; border-radius:6px; font-family:\'Times New Roman\',serif; text-align:justify; line-height:1.8;">Numerosos estudios han demostrado que la calidad del sueño influye directamente en la capacidad de concentración y memoria de los estudiantes.</div>',
+   clue:'¿Qué está mal en este párrafo según APA 7?', answer:'Está justificado en vez de alineado a la izquierda', options:['Está justificado en vez de alineado a la izquierda','Le falta sangría de primera línea','El interlineado es incorrecto','Nada está mal'], explain:'APA 7 pide alineación a la izquierda (sin justificar); el texto justificado crea espacios irregulares entre palabras.'},
+  {preview:'<div style="background:#F7F1E1; color:#2b2115; border-radius:6px; padding:6%; font-family:\'Times New Roman\',serif; font-size:13px; aspect-ratio:8.5/11; max-width:220px; margin:0 auto;">Texto de ejemplo del documento con márgenes muy angostos alrededor de toda la página, casi sin espacio en blanco.</div>',
+   clue:'¿Qué está mal en esta página?', answer:'El margen es menor a 2.54 cm', options:['El margen es menor a 2.54 cm','La fuente es incorrecta','Está en una sola columna','Nada está mal'], explain:'APA 7 exige 2.54 cm (1 pulgada) de margen en los cuatro lados; márgenes más angostos no cumplen la norma.'},
+  {preview:'<div style="background:var(--ink); border:1px solid var(--line); border-radius:8px; padding:12px 16px;"><div style="text-align:left; font-weight:700;">Introducción</div></div>',
+   clue:'Esta es la sección principal que abre el cuerpo del trabajo. ¿Qué está mal en su formato?', answer:'El encabezado principal debería estar centrado (Nivel 1), no alineado a la izquierda', options:['El encabezado principal debería estar centrado (Nivel 1), no alineado a la izquierda','Debería ir en cursiva','Debería estar en mayúsculas completas','Nada está mal'], explain:'Los encabezados de sección principal son Nivel 1: centrados y en negrita, no alineados a la izquierda (eso sería Nivel 2).'},
+  {preview:'<div style="background:var(--ink); border:1px solid var(--line); border-radius:8px; padding:12px 16px; font-family:\'Times New Roman\',serif; font-size:13.5px;"><p style="margin:0;">García, M. (2020). <i>La psicología del aprendizaje</i>. Editorial Universitaria.</p><p style="margin:0;">Pérez, J. (2018). <i>Cognición y memoria</i>. Editorial Académica.</p></div>',
+   clue:'¿Qué le falta a esta lista de referencias?', answer:'La sangría francesa (hanging indent)', options:['La sangría francesa (hanging indent)','El año de publicación','El nombre del autor','La cursiva en los títulos'], explain:'Todas las líneas están alineadas al margen; a cada referencia le falta la sangría francesa en sus líneas posteriores.'},
+];
+
+/* ======================================================================
+   MOTOR DE QUIZ GENÉRICO (opción múltiple, con vista previa opcional)
+   ====================================================================== */
+function renderQuiz(containerId, dataset, nextSceneIndex, tag){
+  const container = document.getElementById(containerId);
+  let idx = 0, localScore = 0;
+  function shuffle(arr){ return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]); }
+  function render(){
+    if(idx >= dataset.length){
+      container.innerHTML = `
+        <div style="text-align:center; padding:10px 0;">
+          <h3 style="margin-top:0;">✅ Nivel completo</h3>
+          <p class="mono" style="color:var(--muted);">Resultado: ${localScore}/${dataset.length} correctas</p>
+          <button class="btn" onclick="goScene(${nextSceneIndex})">Continuar →</button>
+        </div>`;
+      return;
+    }
+    const q = dataset[idx];
+    const opts = shuffle(q.options);
+    container.innerHTML = `
+      <div class="q-progress">${tag} ${idx+1} / ${dataset.length}</div>
+      ${q.preview ? `<div class="q-preview">${q.preview}</div>` : ''}
+      <div class="q-text">${q.clue}</div>
+      <div class="options" id="optsWrap"></div>
+      <div class="feedback" id="fb"></div>
+      <div class="btn-row"><span></span><button class="btn" id="nextBtn" style="display:none">Siguiente →</button></div>
+    `;
+    container.querySelector('#nextBtn').onclick = ()=>{ idx++; render(); };
+    const wrap = container.querySelector('#optsWrap');
+    opts.forEach(op=>{
+      const b = document.createElement('button');
+      b.className = 'opt';
+      b.innerHTML = op;
+      b.onclick = ()=>{
+        container.querySelectorAll('#optsWrap .opt').forEach(o=>o.classList.add('disabled'));
+        const fb = container.querySelector('#fb');
+        if(op === q.answer){
+          b.classList.add('correct'); localScore++; updateScore(1);
+          fb.className = 'feedback ok'; fb.textContent = '✔ ¡Correcto! ' + q.explain;
+        } else {
+          b.classList.add('wrong');
+          [...container.querySelectorAll('#optsWrap .opt')].find(o=>o.innerHTML===q.answer).classList.add('correct');
+          fb.className = 'feedback bad'; fb.textContent = '✘ Casi. ' + q.explain;
+        }
+        container.querySelector('#nextBtn').style.display = 'inline-flex';
+      };
+      wrap.appendChild(b);
+    });
+  }
+  render();
+  state.maxScore += dataset.length;
+}
+
+/* ======================================================================
+   FINAL / CONFETI / BOOTSTRAP
+   ====================================================================== */
+function launchConfetti(){
+  const holder=document.createElement('div'); holder.className='confetti'; document.body.appendChild(holder);
+  const colors=['#3FBF7F','#D4A62A','#5B8DEF','#E4584F'];
+  for(let i=0;i<60;i++){
+    const s=document.createElement('span');
+    s.style.left=Math.random()*100+'vw';
+    s.style.background=colors[Math.floor(Math.random()*colors.length)];
+    s.style.animationDuration=(2+Math.random()*1.5)+'s';
+    s.style.animationDelay=(Math.random()*0.4)+'s';
+    holder.appendChild(s);
+  }
+  setTimeout(()=>holder.remove(), 3600);
+}
+function renderFinal(){
+  document.getElementById('finalAvatar').textContent = state.avatar;
+  document.getElementById('finalName').textContent = state.name + ', redactor(a) APA en entrenamiento';
+  const pct = state.maxScore ? Math.round((state.score/state.maxScore)*100) : 0;
+  document.getElementById('finalScore').textContent = `Puntaje: ${state.score} / ${state.maxScore}  ·  ${pct}%`;
+  let badge = 'Redactor(a) en entrenamiento';
+  if(pct>=80) badge = '🏆 Experto(a) en formato APA 7';
+  else if(pct>=50) badge = '📝 Redactor(a) APA Jr.';
+  document.getElementById('finalBadge').textContent = badge;
+  launchConfetti();
+}
+
+function restartAll(){
+  state.score=0; state.maxScore=0; state._maxReached=0; state.lvl1Done=false; state.lvl2Done=false;
+  Object.keys(selectedConfig).forEach(k=>selectedConfig[k]=null);
+  document.getElementById('scoreLabel').textContent='0 pts';
+  document.getElementById('nameInput').value='';
+  document.getElementById('lvl1Next').disabled=true;
+  document.getElementById('configFb').className='feedback';
+  document.getElementById('orderFb').className='feedback';
+  document.getElementById('titlepagePreview').style.display='none';
+  const quizCard = document.getElementById('lvl2Quiz');
+  quizCard.style.display='none'; delete quizCard.dataset.rendered;
+  const detCard = document.getElementById('detectiveQuiz');
+  delete detCard.dataset.rendered;
+  currentOrder = [];
+  buildEverything();
+  goScene(0);
+}
+function buildEverything(){
+  renderConfigGroup('font','fontOpts');
+  renderConfigGroup('margin','marginOpts');
+  renderConfigGroup('spacing','spacingOpts');
+  renderConfigGroup('align','alignOpts');
+  renderConfigGroup('indent','indentOpts');
+  updateDocPreview();
+  state.maxScore += 5; // nivel 1 configurador
+  renderOrderList();
+  state.maxScore += 3; // nivel 2 orden
+  renderHeadingLegend();
+  renderQuiz('headingQuiz', headingQuizData, 4, 'Pregunta');
+  renderQuiz('citasQuiz', citasQuizData, 5, 'Pregunta');
+  renderQuiz('referenciasQuiz', referenciasQuizData, 6, 'Pregunta');
+}
+setAvatarType('humano');
+buildRail();
+buildEverything();
+</script>
+</body>
+</html>
